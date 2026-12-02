@@ -22,3 +22,6 @@ generated/prisma/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Personal interview study notes (keep local)
+INTERVIEW_PREP.md
