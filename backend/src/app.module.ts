@@ -3,10 +3,12 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 
+import { AnalysisModule } from './analysis/analysis.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ChainsModule } from './chains/chains.module.js';
+import { ExplainModule } from './explain/explain.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { StrategiesModule } from './strategies/strategies.module.js';
 
@@ -34,6 +36,8 @@ import { StrategiesModule } from './strategies/strategies.module.js';
     AuthModule,
     ChainsModule,
     StrategiesModule,
+    AnalysisModule,
+    ExplainModule,
   ],
   controllers: [AppController],
   providers: [AppService],
