@@ -6,6 +6,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ChainsModule } from './chains/chains.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -30,6 +31,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     }),
 
     AuthModule,
+    ChainsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
