@@ -1,17 +1,21 @@
-
 services:
   postgres:
     image: postgres:16
     container_name: optionlens-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: optionlens
-      POSTGRES_PASSWORD: optionlens_dev
-      POSTGRES_DB: optionlens
+      POSTGRES_USER: ${POSTGRES_USER:-optionlens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-optionlens_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-optionlens}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-optionlens} -d ${POSTGRES_DB:-optionlens}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   mongo:
     image: mongo:7
@@ -21,6 +25,61 @@ services:
       - "27017:27017"
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')", "--quiet"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: optionlens-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-optionlens}:${POSTGRES_PASSWORD:-optionlens_dev}@postgres:5432/${POSTGRES_DB:-optionlens}?schema=public
+      MONGO_URI: mongodb://mongo:27017/optionlens
+      JWT_SECRET: ${JWT_SECRET:-optionlens-docker-dev-secret-change-in-prod-32chars}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      RISK_FREE_RATE: ${RISK_FREE_RATE:-0.065}
+      EXPLAIN_PROVIDER: ${EXPLAIN_PROVIDER:-mock}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+    ports:
+      - "4000:4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+    container_name: optionlens-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+    ports:
+      - "3000:3000"
 
 volumes:
   postgres_data:
