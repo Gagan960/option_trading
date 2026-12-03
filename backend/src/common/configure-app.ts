@@ -8,10 +8,15 @@ import { AllExceptionsFilter } from './filters/all-exceptions.filter.js';
  */
 export function configureApp(app: INestApplication): void {
   const config = app.get(ConfigService);
-  const webOrigin = config.get<string>('WEB_ORIGIN') ?? 'http://localhost:3000';
+  const rawOrigins =
+    config.get<string>('WEB_ORIGIN') ?? 'http://localhost:3000';
+  const allowedOrigins = rawOrigins
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
 
   app.enableCors({
-    origin: webOrigin,
+    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
     credentials: true,
   });
 
