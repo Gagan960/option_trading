@@ -10,8 +10,9 @@ import type {
   StrategyType,
 } from './types';
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000'
+).replace(/\/+$/, '');
 
 const TOKEN_STORAGE_KEY = 'optionlens_token';
 const USER_STORAGE_KEY = 'optionlens_user';

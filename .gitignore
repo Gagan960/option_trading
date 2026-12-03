@@ -23,5 +23,7 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Personal interview study notes (keep local)
+# Personal interview study notes & reference docs (keep local)
 INTERVIEW_PREP.md
+OPTIONLENS_HANDOFF.md
+Full Stack Developer – Round 1 Assignment (1).pdf
