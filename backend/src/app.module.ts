@@ -8,6 +8,7 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ChainsModule } from './chains/chains.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { StrategiesModule } from './strategies/strategies.module.js';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 
     AuthModule,
     ChainsModule,
+    StrategiesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
