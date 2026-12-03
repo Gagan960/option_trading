@@ -1,69 +1,101 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { AppShell } from '@/components/AppShell';
+import { getStoredToken } from '@/lib/api';
+
+export default function HomePage() {
+  const [hasSession, setHasSession] = useState(false);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setHasSession(Boolean(getStoredToken()));
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <AppShell requireAuth={false}>
+      <div className="mx-auto max-w-4xl py-10">
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+          <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+            European Index Options Analyser
+          </span>
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            Build, price, and stress-test multi-leg options strategies.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-3 text-base text-slate-600">
+            Upload a NIFTY option chain CSV, assemble 1–4 leg strategies or load
+            presets, compute per-leg Implied Volatility and Black–Scholes Greeks,
+            and inspect exact expiry payoffs alongside theoretical today curves.
           </p>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            {hasSession ? (
+              <>
+                <Link
+                  href="/upload"
+                  className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                >
+                  Upload Option Chain
+                </Link>
+                <Link
+                  href="/builder"
+                  className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                >
+                  Open Strategy Builder
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                >
+                  Log in (or use Demo Account)
+                </Link>
+                <Link
+                  href="/signup"
+                  className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                >
+                  Create Account
+                </Link>
+              </>
+            )}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+              1. Upload Chain
+            </div>
+            <p className="mt-2 text-sm text-slate-600">
+              Validates every CSV row (bid/ask spread, negative prices,
+              duplicates, CE/PE mapping) and checks expiry against 15:30 IST.
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+              2. Build Strategy
+            </div>
+            <p className="mt-2 text-sm text-slate-600">
+              Combine 1–4 legs manually or pre-fill Long Straddle, Bull Call
+              Spread, and Iron Condor presets from your chain.
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+              3. Analyse & Explain
+            </div>
+            <p className="mt-2 text-sm text-slate-600">
+              View exact breakevens, max profit/loss, per-leg IV &amp; Greeks,
+              expiry vs. today curves, and plain-English strategy explanations.
+            </p>
+          </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
