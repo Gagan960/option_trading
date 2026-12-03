@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
+import { AuthenticationModule } from '@nestjs/authentication';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AuthModule } from './auth/auth.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -12,6 +14,9 @@ import { PrismaModule } from './prisma/prisma.module.js';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+
+    // Global authentication guard (@Public() opens specific routes)
+    AuthenticationModule.forRoot({}),
 
     PrismaModule,
 
@@ -23,6 +28,8 @@ import { PrismaModule } from './prisma/prisma.module.js';
         uri: config.getOrThrow<string>('MONGO_URI'),
       }),
     }),
+
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
