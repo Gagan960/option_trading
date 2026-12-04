@@ -15,7 +15,7 @@ STRICT RULES:
 3. Interpret net Greeks accurately by their sign:
    - netGreeks.theta > 0 means time passing helps the position; < 0 means time decay hurts it.
    - netGreeks.vega > 0 means rising implied volatility helps; < 0 means rising volatility hurts.
-4. Cover these four short sections in 120-180 words total:
+4. Cover these three short sections in 120-180 words total:
    - What you are betting on (market direction or range)
    - Best case and worst case (using exact maxProfit, maxLoss, and breakevens)
    - How time passing and volatility changes affect it (using net theta and vega)
